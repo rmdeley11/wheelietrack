@@ -1008,11 +1008,18 @@
   $("wtAutoFull").addEventListener("change", saveSettings);
   $("wtUnits").addEventListener("change", () => { saveSettings(); render(); renderHistory(); });
 
+  function checkpointRideTime() {
+    if (!current) return;
+    current.elapsedBeforeReload = durationSeconds();
+    current.started = Date.now();
+    saveLive();
+  }
+
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible" && current) requestWakeLock();
-    if (current) saveLive();
+    if (document.visibilityState === "hidden" && current) checkpointRideTime();
   });
-  window.addEventListener("pagehide", () => { if (current) saveLive(); });
+  window.addEventListener("pagehide", checkpointRideTime);
 
   loadData();
   refreshMapRideOptions();
