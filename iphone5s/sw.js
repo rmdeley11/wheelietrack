@@ -1,6 +1,6 @@
 /* Lightweight edition service worker. */
 var CACHE = "wheelietrack-iphone5s-v1";
-var FILES = ["./", "./index.html", "./manifest.webmanifest", "../icon.svg"];
+var FILES = ["./", "./index.html", "./manifest.webmanifest", "../icon.svg", "../icon-180.png"];
 self.addEventListener("install", function(event) {
   event.waitUntil(caches.open(CACHE).then(function(cache) { return cache.addAll(FILES); }).then(function() { return self.skipWaiting(); }));
 });
