@@ -1,0 +1,1043 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080d0a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="WheelieTrack">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <title>WheelieTrack — Liquid Glass Edition</title>
+</head>
+<body style="margin:0;background:#080d0a;">
+<div id="wheelietrack">
+  <style>
+    #wheelietrack {
+      --bg:#080d0a; --panel:#111a14; --panel2:#17221a;
+      --green:#8cff4f; --muted:#91a094; --line:#26372a;
+      color:#f4f8f3; background:var(--bg); min-height:100vh;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+      padding:calc(14px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
+      box-sizing:border-box; width:100%; -webkit-text-size-adjust:100%; overscroll-behavior:contain;
+    }
+    #wheelietrack * {box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+    #wheelietrack button,#wheelietrack select {touch-action:manipulation}
+    #wheelietrack button {min-height:44px}
+    #wheelietrack .action {min-height:48px}
+    #wheelietrack .top {display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+    #wheelietrack .brand {font-size:22px;font-weight:900;letter-spacing:-1px}
+    #wheelietrack .brand span {color:var(--green)}
+    #wheelietrack .status {font-size:11px;color:var(--muted);background:var(--panel);padding:8px 10px;border-radius:20px}
+    #wheelietrack .status i {display:inline-block;width:7px;height:7px;background:#777;border-radius:50%;margin-right:5px}
+    #wheelietrack .status.live i {background:var(--green);box-shadow:0 0 8px var(--green)}
+    #wheelietrack button,#wheelietrack select {font:inherit}
+    #wheelietrack .view {display:none}
+    #wheelietrack .view.active {display:block}
+    #wheelietrack .card {background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+    #wheelietrack .eyebrow {font-size:10px;color:var(--muted);font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+    #wheelietrack .speed-card {text-align:center;padding:22px 12px 18px}
+    #wheelietrack .speed {font-size:clamp(76px,20vw,112px);font-weight:900;line-height:1;letter-spacing:-6px;color:var(--green);font-variant-numeric:tabular-nums}
+    #wheelietrack .unit {font-size:13px;color:var(--muted);margin-top:5px}
+    #wheelietrack .speed-label {font-size:11px;color:var(--muted);letter-spacing:2px;margin-top:12px}
+    #wheelietrack .metrics {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    #wheelietrack .metric {background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+    #wheelietrack .metric .value {font-size:27px;font-weight:800;margin-top:8px;font-variant-numeric:tabular-nums}
+    #wheelietrack .metric .smallunit {font-size:11px;color:var(--muted);font-weight:500}
+    #wheelietrack .metric.wide {grid-column:span 2}
+    #wheelietrack .controls {display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}
+    #wheelietrack .action {border:0;border-radius:12px;padding:15px 10px;font-weight:900;font-size:13px}
+    #wheelietrack .start {background:var(--green);color:#071006}
+    #wheelietrack .stop {background:#3b2020;color:#ff9999;border:1px solid #743b3b}
+    #wheelietrack .secondary {background:var(--panel2);color:#e9f0e8;border:1px solid var(--line)}
+    #wheelietrack .action:disabled {opacity:.4}
+    #wheelietrack .hint {color:var(--muted);font-size:11px;line-height:1.5;margin:10px 2px}
+    #wheelietrack .section-title {font-size:15px;font-weight:900;margin:16px 0 10px}
+    #wheelietrack .setting-row {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+    #wheelietrack .setting-row:last-child {border:0}
+    #wheelietrack input[type=number],#wheelietrack select {background:#0a110c;color:white;border:1px solid var(--line);border-radius:9px;padding:10px;width:100px}
+    #wheelietrack #rideMap {height:430px;width:100%;border-radius:14px;overflow:hidden;background:#18231b}
+    #wheelietrack .map-tools {display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+    #wheelietrack .map-tools select {flex:1;min-width:130px;width:auto}
+    #wheelietrack .map-tools button {background:var(--panel2);color:white;border:1px solid var(--line);padding:10px;border-radius:9px;font-size:12px}
+    #wheelietrack .ride-item {background:var(--panel);border:1px solid var(--line);padding:14px;border-radius:13px;margin-bottom:9px}
+    #wheelietrack .ride-item strong {font-size:14px}
+    #wheelietrack .ride-item .ride-meta {font-size:11px;color:var(--muted);margin-top:7px;line-height:1.6}
+    #wheelietrack .ride-item button {margin-top:10px;background:var(--panel2);border:1px solid var(--line);color:white;border-radius:8px;padding:8px 12px;font-size:11px}
+    #wheelietrack .empty {text-align:center;color:var(--muted);padding:28px 10px;font-size:13px}
+    #wheelietrack .wheelie-indicator {display:flex;align-items:center;justify-content:space-between}
+    #wheelietrack .wheelie-indicator strong {font-size:13px}
+    #wheelietrack .wheelie-indicator span {font-size:11px;color:var(--muted)}
+    #wheelietrack .wheelie-indicator.active strong {color:var(--green)}
+    #wheelietrack .bar {height:6px;background:#26352a;border-radius:8px;margin-top:12px;overflow:hidden}
+    #wheelietrack .bar div {height:100%;width:0;background:var(--green);transition:width .2s}
+    #wheelietrack .fullscreen-mode {position:fixed!important;inset:0!important;z-index:999999!important;background:#050905!important;padding:22px!important;display:flex!important;flex-direction:column!important;justify-content:center!important}
+    #wheelietrack .fullscreen-mode .top,
+    #wheelietrack .fullscreen-mode .hide-in-full {display:none!important}
+    #wheelietrack .fullscreen-mode .speed-card {border:0;background:transparent;margin:0}
+    #wheelietrack .fullscreen-mode .speed {font-size:clamp(110px,32vw,190px)}
+    #wheelietrack .fullscreen-mode .metrics {max-width:420px;width:100%;margin:10px auto}
+    #wheelietrack .fullscreen-mode .metric {padding:10px}
+    #wheelietrack .fullscreen-mode .metric .value {font-size:21px}
+    #wheelietrack .fullscreen-mode .exit-full {display:block!important;position:absolute;top:18px;right:18px;background:#1c2b1e;color:white;border:1px solid #405443;padding:10px 13px;border-radius:10px}
+    #wheelietrack .exit-full {display:none}
+    #wheelietrack .leaflet-container {font-family:Arial,sans-serif}
+    #wheelietrack .wheelie-pin {background:#ff5d5d;border:2px solid white;border-radius:50%;width:13px;height:13px;box-shadow:0 0 8px #ff5d5d}
+    @media(max-width:360px) {
+      #wheelietrack {padding:9px}
+      #wheelietrack .metric .value {font-size:23px}
+    }
+
+
+    /* LIQUID GLASS EDITION — intended for modern iPhones */
+    #wheelietrack {
+      --glass:rgba(255,255,255,.075);
+      --glass-strong:rgba(255,255,255,.115);
+      --glass-line:rgba(255,255,255,.16);
+      --glass-shadow:0 18px 50px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.13);
+      position:relative;
+      isolation:isolate;
+      overflow:visible;
+      padding-bottom:calc(18px + env(safe-area-inset-bottom));
+      background:
+        radial-gradient(ellipse at 12% 4%, rgba(140,255,79,.13), transparent 34%),
+        radial-gradient(ellipse at 92% 28%, rgba(75,190,130,.13), transparent 35%),
+        radial-gradient(ellipse at 48% 100%, rgba(60,120,90,.13), transparent 38%),
+        #070b09;
+    }
+    #wheelietrack:before,
+    #wheelietrack:after {
+      content:"";
+      position:fixed;
+      pointer-events:none;
+      z-index:-1;
+      border-radius:50%;
+      filter:blur(2px);
+    }
+    #wheelietrack:before {
+      width:270px;height:270px;right:-125px;top:12%;
+      background:radial-gradient(circle,rgba(140,255,79,.13),rgba(140,255,79,0) 70%);
+    }
+    #wheelietrack:after {
+      width:300px;height:300px;left:-160px;bottom:8%;
+      background:radial-gradient(circle,rgba(68,160,115,.16),rgba(68,160,115,0) 70%);
+    }
+    #wheelietrack .top {position:relative;z-index:2;margin-bottom:16px}
+    #wheelietrack .tabs {
+      display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;
+      margin:0 0 14px;padding:7px;border:1px solid rgba(255,255,255,.19);
+      border-radius:20px;background:rgba(20,29,23,.78);
+      box-shadow:0 12px 30px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.18);
+      -webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);
+    }
+    #wheelietrack .tabs .tab {
+      min-height:44px;padding:10px 4px;border:1px solid transparent;border-radius:14px;
+      background:transparent;color:rgba(235,245,237,.72);font-size:11px;font-weight:800;
+      white-space:nowrap;cursor:pointer;transition:background .2s ease,border-color .2s ease,transform .2s ease;
+    }
+    #wheelietrack .tabs .tab.active {
+      color:#071006;border-color:rgba(255,255,255,.3);
+      background:linear-gradient(145deg,#b7ff91 0%,#8cff4f 48%,#62df36 100%);
+      box-shadow:0 5px 18px rgba(140,255,79,.24),inset 0 1px 0 rgba(255,255,255,.65);
+    }
+    #wheelietrack.fullscreen-mode .tabs {display:none}
+    #wheelietrack .brand {font-size:23px;letter-spacing:-1.25px;text-shadow:0 2px 18px rgba(140,255,79,.12)}
+    #wheelietrack .status {
+      background:rgba(255,255,255,.075);
+      border:1px solid rgba(255,255,255,.13);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 22px rgba(0,0,0,.2);
+      -webkit-backdrop-filter:blur(22px) saturate(160%);
+      backdrop-filter:blur(22px) saturate(160%);
+    }
+    #wheelietrack .card,
+    #wheelietrack .metric,
+    #wheelietrack .ride-item {
+      position:relative;
+      overflow:hidden;
+      background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.035) 55%,rgba(140,255,79,.035));
+      border:1px solid var(--glass-line);
+      box-shadow:var(--glass-shadow);
+      -webkit-backdrop-filter:blur(24px) saturate(155%);
+      backdrop-filter:blur(24px) saturate(155%);
+    }
+    #wheelietrack .card:before,
+    #wheelietrack .metric:before,
+    #wheelietrack .ride-item:before {
+      content:"";position:absolute;left:12px;right:12px;top:0;height:1px;
+      background:linear-gradient(90deg,transparent,rgba(255,255,255,.38),transparent);
+      pointer-events:none;
+    }
+    #wheelietrack .speed-card {
+      min-height:250px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      border-radius:28px;
+      background:
+        radial-gradient(circle at 50% 48%,rgba(140,255,79,.13),transparent 48%),
+        linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.035));
+      box-shadow:0 24px 65px rgba(0,0,0,.34),0 0 45px rgba(140,255,79,.055),inset 0 1px 0 rgba(255,255,255,.22);
+    }
+    #wheelietrack .speed-card:after {
+      content:"";position:absolute;inset:9px;border-radius:21px;
+      border:1px solid rgba(255,255,255,.055);pointer-events:none;
+    }
+    #wheelietrack .speed {
+      color:#a5ff78;
+      text-shadow:0 0 16px rgba(140,255,79,.26),0 0 42px rgba(140,255,79,.13);
+      letter-spacing:-7px;
+    }
+    #wheelietrack .eyebrow {color:#a9b9ad;letter-spacing:1.65px}
+    #wheelietrack .metric {border-radius:20px;padding:16px 15px;min-height:104px}
+    #wheelietrack .metric .value {text-shadow:0 2px 16px rgba(255,255,255,.07)}
+    #wheelietrack .wheelie-indicator {position:relative;z-index:1}
+    #wheelietrack .bar {background:rgba(255,255,255,.1);height:7px;border:1px solid rgba(255,255,255,.06)}
+    #wheelietrack .bar div {box-shadow:0 0 14px rgba(140,255,79,.6);border-radius:8px}
+    #wheelietrack .action {
+      position:relative;overflow:hidden;
+      box-shadow:0 10px 24px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.2);
+      transition:transform .18s ease,filter .18s ease,box-shadow .18s ease;
+    }
+    #wheelietrack .action:active,#wheelietrack .tab:active {transform:scale(.975);filter:brightness(1.08)}
+    #wheelietrack .start {
+      background:linear-gradient(145deg,#baff9a,#8cff4f 55%,#65df3a);
+      color:#071006;border:1px solid rgba(255,255,255,.34);
+      box-shadow:0 9px 28px rgba(140,255,79,.2),inset 0 1px 0 rgba(255,255,255,.72);
+    }
+    #wheelietrack .stop {
+      background:linear-gradient(145deg,rgba(255,100,100,.22),rgba(95,28,32,.68));
+      border:1px solid rgba(255,135,135,.28);color:#ffb4b4;
+    }
+    #wheelietrack .secondary,
+    #wheelietrack .map-tools button,
+    #wheelietrack .ride-item button {
+      background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.045));
+      color:#edf5ee;border:1px solid rgba(255,255,255,.15);
+      -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+    }
+    #wheelietrack input[type=number],
+    #wheelietrack select {
+      background:rgba(5,12,8,.58);border:1px solid rgba(255,255,255,.17);
+      box-shadow:inset 0 1px 5px rgba(0,0,0,.24);border-radius:12px;
+    }
+    #wheelietrack .setting-row {border-bottom-color:rgba(255,255,255,.09)}
+    #wheelietrack #rideMap {border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+    #wheelietrack .ride-item {border-radius:19px}
+    #wheelietrack .fullscreen-mode {
+      background:
+        radial-gradient(circle at 50% 42%,rgba(140,255,79,.14),transparent 44%),
+        rgba(5,9,6,.96)!important;
+      -webkit-backdrop-filter:blur(28px);backdrop-filter:blur(28px);
+    }
+    #wheelietrack .fullscreen-mode .speed-card {
+      background:radial-gradient(circle,rgba(140,255,79,.12),transparent 68%);
+      box-shadow:none;
+    }
+    #wheelietrack .fullscreen-mode .metric {
+      background:rgba(255,255,255,.075);border-color:rgba(255,255,255,.15);
+    }
+    #wheelietrack .exit-full {
+      background:rgba(255,255,255,.1)!important;color:white!important;
+      border:1px solid rgba(255,255,255,.2)!important;
+      -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+    }
+    @media (prefers-reduced-motion:no-preference) {
+      #wheelietrack .card,#wheelietrack .metric {animation:wtGlassRise .5s ease both}
+      #wheelietrack .metric:nth-child(2n) {animation-delay:.035s}
+      #wheelietrack .metric:nth-child(3n) {animation-delay:.07s}
+      @keyframes wtGlassRise {from{opacity:.72;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+    }
+    @media (max-width:420px) {
+      #wheelietrack .metric {padding:14px 12px}
+    }
+    @supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))) {
+      #wheelietrack .card,#wheelietrack .metric,#wheelietrack .ride-item,#wheelietrack .status {
+        background:rgba(20,30,23,.96);
+      }
+    }
+
+  </style>
+
+  <div class="top">
+    <div class="brand">WHEELIE<span>TRACK</span></div>
+    <div class="status" id="wtStatus"><i></i><span>Not tracking</span></div>
+  </div>
+
+
+  <nav class="tabs" aria-label="WheelieTrack navigation">
+    <button type="button" class="tab active" data-view="dashboard" aria-current="page">Dashboard</button>
+    <button type="button" class="tab" data-view="map" aria-current="false">Ride Map</button>
+    <button type="button" class="tab" data-view="history" aria-current="false">History</button>
+  </nav>
+
+  <section class="view active" id="wtDashboard">
+    <div class="card speed-card">
+      <div class="eyebrow">Current speed</div>
+      <div class="speed" id="wtSpeed">0</div>
+      <div class="unit">MPH</div>
+      <div class="speed-label" id="wtSpeedLabel">READY TO RIDE</div>
+    </div>
+
+    <div class="card">
+      <div class="wheelie-indicator" id="wtWheelieIndicator">
+        <strong id="wtWheelieStatus">● NO WHEELIE DETECTED</strong>
+        <span id="wtAngle">0° angle</span>
+      </div>
+      <div class="bar"><div id="wtAngleBar"></div></div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric">
+        <div class="eyebrow">Ride distance</div>
+        <div class="value" id="wtDistance">0.00 <span class="smallunit">mi</span></div>
+      </div>
+      <div class="metric">
+        <div class="eyebrow">Wheelie distance</div>
+        <div class="value" id="wtWheelieDistance">0.00 <span class="smallunit">mi</span></div>
+      </div>
+      <div class="metric">
+        <div class="eyebrow">Max speed</div>
+        <div class="value" id="wtMaxSpeed">0 <span class="smallunit">mph</span></div>
+      </div>
+      <div class="metric">
+        <div class="eyebrow">Max wheelie angle</div>
+        <div class="value" id="wtMaxWheelieAngle">0°</div>
+      </div>
+      <div class="metric">
+        <div class="eyebrow">Average speed</div>
+        <div class="value" id="wtAvgSpeed">0 <span class="smallunit">mph</span></div>
+      </div>
+      <div class="metric">
+        <div class="eyebrow">Wheelies</div>
+        <div class="value" id="wtWheelieCount">0</div>
+      </div>
+      <div class="metric">
+        <div class="eyebrow">Total airtime</div>
+        <div class="value" id="wtTotalAirtime">0.0 <span class="smallunit">sec</span></div>
+      </div>
+      <div class="metric">
+        <div class="eyebrow">Jumps</div>
+        <div class="value" id="wtJumpCount">0</div>
+      </div>
+      <div class="metric">
+        <div class="eyebrow">Longest jump</div>
+        <div class="value" id="wtLongestJump">0.0 <span class="smallunit">sec</span></div>
+      </div>
+      <div class="metric">
+        <div class="eyebrow">Ride time</div>
+        <div class="value" id="wtTime">00:00</div>
+      </div>
+    </div>
+
+    <div class="controls hide-in-full">
+      <button class="action start" id="wtStart">▶ START RIDE</button>
+      <button class="action stop" id="wtStop" disabled>■ END RIDE</button>
+    </div>
+
+    <button class="action secondary hide-in-full" id="wtCalibrate" style="width:100%">Calibrate phone angle</button>
+    <p class="hint hide-in-full">Mount your phone securely in a consistent position. Calibrate while the bike is stationary and upright. Keep this page open during your ride.</p>
+
+    <div class="card hide-in-full">
+      <div class="section-title" style="margin-top:0">Tracking settings</div>
+      <div class="setting-row">
+        <div><strong>Wheelie angle threshold</strong><div class="hint">Minimum angle to detect a wheelie</div></div>
+        <input type="number" id="wtThreshold" min="5" max="80" value="25">
+      </div>
+      <div class="setting-row">
+        <div><strong>Automatic fullscreen</strong><div class="hint">Activate above 5 MPH</div></div>
+        <input type="checkbox" id="wtAutoFull" checked>
+      </div>
+      <div class="setting-row">
+        <div><strong>Speed units</strong></div>
+        <select id="wtUnits"><option value="mph">MPH</option><option value="kmh">KM/H</option></select>
+      </div>
+    </div>
+    <button class="action secondary hide-in-full" id="wtExport" style="width:100%">Export ride history CSV</button>
+  </section>
+
+  <section class="view" id="wtMapView">
+    <div class="card">
+      <div class="section-title" style="margin-top:0">Ride route map</div>
+      <div class="map-tools">
+        <select id="wtMapRide"><option value="current">Current ride</option></select>
+        <select id="wtMapLayer">
+          <option value="street">Street map</option>
+          <option value="satellite">Satellite</option>
+        </select>
+      </div>
+      <div id="rideMap"></div>
+      <p class="hint">Green line = ride route. Red dots = detected wheelie locations. Map tiles require an internet connection.</p>
+    </div>
+    <button class="action secondary" id="wtMapRefresh" style="width:100%">Refresh map</button>
+  </section>
+
+  <section class="view" id="wtHistoryView">
+    <div class="section-title">Your saved rides</div>
+    <div id="wtHistoryList"></div>
+    <button class="action secondary" id="wtHistoryExport" style="width:100%">Export CSV</button>
+  </section>
+
+  <button class="exit-full" id="wtExitFull">EXIT FULLSCREEN</button>
+</div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+(function () {
+  "use strict";
+
+  const root = document.getElementById("wheelietrack");
+  if (!root || root.dataset.initialized === "yes") return;
+  root.dataset.initialized = "yes";
+
+  const $ = id => document.getElementById(id);
+  const STORAGE_KEY = "wheelietrack_unified_v1";
+  const LIVE_KEY = "wheelietrack_live_v1";
+  const MAX_HISTORY = 100;
+
+  let history = [];
+  let current = null;
+  let watchId = null;
+  let timer = null;
+  let map = null;
+  let routeLayer = null;
+  let markerLayer = null;
+  let tileLayer = null;
+  let lastPosition = null;
+  let lastRecordedWheelie = false;
+  let lastGPSPointTime = 0;
+  let pitchBaseline = null;
+  let angle = 0;
+  let wheelieActive = false;
+  let fullscreen = false;
+  let wakeLock = null;
+  let lastSpeed = 0;
+  let motionSensorEnabled = false;
+  let airborne = false;
+  let takeoffCandidateAt = 0;
+  let landingCandidateAt = 0;
+  let jumpStartedAt = 0;
+  let settings = { threshold: 25, autoFull: true, units: "mph" };
+
+  function loadData() {
+    try {
+      history = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      if (!Array.isArray(history)) history = [];
+    } catch (e) { history = []; }
+
+    try {
+      const savedSettings = JSON.parse(localStorage.getItem("wheelietrack_settings_v1") || "{}");
+      settings = Object.assign(settings, savedSettings);
+    } catch (e) {}
+
+    $("wtThreshold").value = settings.threshold;
+    $("wtAutoFull").checked = settings.autoFull;
+    $("wtUnits").value = settings.units;
+
+    try {
+      const live = JSON.parse(localStorage.getItem(LIVE_KEY) || "null");
+      if (live && live.active) {
+        current = live;
+        current.route = current.route || [];
+        current.markers = current.markers || [];
+        current.wheelieCount = current.wheelieCount || 0;
+        current.wheelieDistance = current.wheelieDistance || 0;
+        current.distance = current.distance || 0;
+        current.maxSpeed = current.maxSpeed || 0;
+        current.maxWheelieAngle = current.maxWheelieAngle || 0;
+        current.totalAirtime = current.totalAirtime || 0;
+        current.jumpCount = current.jumpCount || 0;
+        current.longestJump = current.longestJump || 0;
+        current.started = current.started || Date.now();
+        current.elapsedBeforeReload = current.elapsedBeforeReload || 0;
+        lastPosition = current.route.length ? current.route[current.route.length - 1] : null;
+        lastRecordedWheelie = !!(lastPosition && lastPosition.wheelie);
+      }
+    } catch (e) { current = null; }
+  }
+
+  function saveSettings() {
+    settings.threshold = Math.max(5, Math.min(80, Number($("wtThreshold").value) || 25));
+    settings.autoFull = $("wtAutoFull").checked;
+    settings.units = $("wtUnits").value;
+    localStorage.setItem("wheelietrack_settings_v1", JSON.stringify(settings));
+  }
+
+  function saveLive() {
+    if (!current) return;
+    try { localStorage.setItem(LIVE_KEY, JSON.stringify(current)); } catch (e) {}
+  }
+
+  function saveHistory() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(0, MAX_HISTORY))); }
+    catch (e) { alert("Could not save ride history. Your phone may be low on storage."); }
+  }
+
+  function miles(meters) { return meters / 1609.344; }
+  function displayedDistance(meters) {
+    const value = settings.units === "kmh" ? meters / 1000 : miles(meters);
+    return value.toFixed(2);
+  }
+  function displayedSpeed(mph) {
+    return settings.units === "kmh" ? mph * 1.609344 : mph;
+  }
+  function normalizeAngle(deg) {
+    while (deg > 180) deg -= 360;
+    while (deg < -180) deg += 360;
+    return deg;
+  }
+  function distanceBetween(a, b) {
+    const R = 6371000;
+    const toRad = x => x * Math.PI / 180;
+    const dLat = toRad(b.lat - a.lat);
+    const dLon = toRad(b.lon - a.lon);
+    const x = Math.sin(dLat/2)**2 +
+      Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) *
+      Math.sin(dLon/2)**2;
+    return 2 * R * Math.atan2(Math.sqrt(x), Math.sqrt(1-x));
+  }
+  function durationSeconds() {
+    if (!current) return 0;
+    return (current.elapsedBeforeReload || 0) + Math.max(0, (Date.now() - current.started) / 1000);
+  }
+  function formatTime(seconds) {
+    seconds = Math.floor(seconds || 0);
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = seconds % 60;
+    return h ? String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")
+             : String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+  }
+  function setStatus(text, live) {
+    $("wtStatus").classList.toggle("live", !!live);
+    $("wtStatus").querySelector("span").textContent = text;
+  }
+  function render() {
+    const speed = displayedSpeed(lastSpeed);
+    $("wtSpeed").textContent = speed.toFixed(0);
+    $("wtSpeedLabel").textContent = current ? "RIDE IN PROGRESS" : "READY TO RIDE";
+    $("wtAngle").textContent = Math.round(angle) + "° angle";
+    $("wtAngleBar").style.width = Math.min(100, angle / 80 * 100) + "%";
+    $("wtWheelieStatus").textContent = wheelieActive ? "● WHEELIE DETECTED" : "● NO WHEELIE DETECTED";
+    $("wtWheelieIndicator").classList.toggle("active", wheelieActive);
+
+    const distance = current ? current.distance : 0;
+    const wheelieDistance = current ? current.wheelieDistance : 0;
+    $("wtDistance").innerHTML = displayedDistance(distance) + ' <span class="smallunit">' + (settings.units === "kmh" ? "km" : "mi") + '</span>';
+    $("wtWheelieDistance").innerHTML = displayedDistance(wheelieDistance) + ' <span class="smallunit">' + (settings.units === "kmh" ? "km" : "mi") + '</span>';
+    $("wtMaxSpeed").innerHTML = displayedSpeed(current ? current.maxSpeed : 0).toFixed(0) + ' <span class="smallunit">' + (settings.units === "kmh" ? "km/h" : "mph") + '</span>';
+    $("wtMaxWheelieAngle").textContent = Math.round(current ? (current.maxWheelieAngle || 0) : 0) + "°";
+    const elapsed = durationSeconds();
+    const avg = elapsed > 0 && distance > 0 ? miles(distance) / (elapsed / 3600) : 0;
+    $("wtAvgSpeed").innerHTML = displayedSpeed(avg).toFixed(1) + ' <span class="smallunit">' + (settings.units === "kmh" ? "km/h" : "mph") + '</span>';
+    $("wtWheelieCount").textContent = current ? current.wheelieCount : 0;
+    const totalAirtime = current ? (current.totalAirtime || 0) + (airborne ? Math.max(0, (Date.now() - jumpStartedAt) / 1000) : 0) : 0;
+    $("wtTotalAirtime").innerHTML = totalAirtime.toFixed(1) + ' <span class="smallunit">sec</span>';
+    $("wtJumpCount").textContent = current ? (current.jumpCount || 0) + (airborne ? 1 : 0) : 0;
+    const longestJump = current ? Math.max(current.longestJump || 0, airborne ? (Date.now() - jumpStartedAt) / 1000 : 0) : 0;
+    $("wtLongestJump").innerHTML = longestJump.toFixed(1) + ' <span class="smallunit">sec</span>';
+    $("wtTime").textContent = formatTime(elapsed);
+
+    $("wtStart").disabled = !!current;
+    $("wtStop").disabled = !current;
+    setStatus(current ? "Tracking ride" : "Not tracking", !!current);
+
+    if (settings.autoFull && current && lastSpeed >= 5 && !fullscreen) enterFullscreen();
+    if (fullscreen && lastSpeed < 4.5) exitFullscreen();
+  }
+
+  async function enableMotion() {
+    if (!window.DeviceOrientationEvent && !window.DeviceMotionEvent) return false;
+    try {
+      let orientationPromise = Promise.resolve("granted");
+      let motionPromise = Promise.resolve("granted");
+      // Invoke both iOS permission requests directly from the Start/Calibrate tap.
+      if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function") {
+        orientationPromise = DeviceOrientationEvent.requestPermission();
+      }
+      if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === "function") {
+        motionPromise = DeviceMotionEvent.requestPermission();
+      }
+      const permissions = await Promise.all([orientationPromise, motionPromise]);
+      const orientationGranted = !window.DeviceOrientationEvent || permissions[0] === "granted";
+      motionSensorEnabled = !!window.DeviceMotionEvent && permissions[1] === "granted";
+      if (orientationGranted && window.DeviceOrientationEvent) {
+        window.removeEventListener("deviceorientation", onOrientation, true);
+        window.addEventListener("deviceorientation", onOrientation, true);
+      }
+      if (motionSensorEnabled) {
+        window.removeEventListener("devicemotion", onDeviceMotion, true);
+        window.addEventListener("devicemotion", onDeviceMotion, true);
+      }
+      return orientationGranted;
+    } catch (e) {
+      motionSensorEnabled = false;
+      return false;
+    }
+  }
+
+  async function startRide() {
+    if (current) return;
+    saveSettings();
+
+    if (!navigator.geolocation) {
+      alert("GPS is not supported by this browser.");
+      return;
+    }
+
+    const motionGranted = await enableMotion();
+    if (!motionGranted) {
+      alert("Motion access was not granted. GPS ride tracking can still work, but wheelie angle detection will be unavailable.");
+    }
+
+    current = {
+      id: Date.now(),
+      date: new Date().toISOString(),
+      started: Date.now(),
+      elapsedBeforeReload: 0,
+      distance: 0,
+      wheelieDistance: 0,
+      maxSpeed: 0,
+      maxWheelieAngle: 0,
+      wheelieCount: 0,
+      totalAirtime: 0,
+      jumpCount: 0,
+      longestJump: 0,
+      route: [],
+      markers: [],
+      active: true
+    };
+    lastPosition = null;
+    lastRecordedWheelie = false;
+    lastGPSPointTime = 0;
+    wheelieActive = false;
+    airborne = false;
+    takeoffCandidateAt = 0;
+    landingCandidateAt = 0;
+    jumpStartedAt = 0;
+    saveLive();
+    $("wtSpeedLabel").textContent = "WAITING FOR GPS";
+    render();
+
+    watchId = navigator.geolocation.watchPosition(onGPS, onGPSError, {
+      enableHighAccuracy: true,
+      maximumAge: 1000,
+      timeout: 15000
+    });
+
+    timer = setInterval(() => {
+      render();
+      saveLive();
+    }, 1000);
+
+    requestWakeLock();
+  }
+
+  function onGPS(position) {
+    if (!current) return;
+    const coords = position.coords;
+    if (coords.latitude == null || coords.longitude == null) return;
+    if (coords.accuracy && coords.accuracy > 35) return;
+
+    let speedMps = coords.speed;
+    if (speedMps == null || !isFinite(speedMps)) speedMps = 0;
+    lastSpeed = speedMps * 2.236936;
+
+    current.maxSpeed = Math.max(current.maxSpeed, lastSpeed);
+
+    const now = position.timestamp || Date.now();
+    const point = {
+      lat: coords.latitude,
+      lon: coords.longitude,
+      time: now,
+      wheelie: wheelieActive
+    };
+
+    // Avoid adding duplicate GPS points too frequently.
+    if (now - lastGPSPointTime < 700) {
+      render();
+      return;
+    }
+    lastGPSPointTime = now;
+
+    if (lastPosition) {
+      const segment = distanceBetween(lastPosition, point);
+      // Reject implausible GPS jumps.
+      if (segment < 100 && segment > 1.5) {
+        current.distance += segment;
+        if (lastPosition.wheelie && wheelieActive) {
+          current.wheelieDistance += segment;
+        }
+      }
+    }
+
+    if (wheelieActive && !lastRecordedWheelie) {
+      current.wheelieCount++;
+      current.markers.push({lat: point.lat, lon: point.lon, time: point.time});
+    }
+    lastRecordedWheelie = wheelieActive;
+
+    current.route.push(point);
+    if (current.route.length > 12000) current.route.shift();
+    lastPosition = point;
+    saveLive();
+    render();
+  }
+
+  function onGPSError(error) {
+    let message = "GPS error.";
+    if (error && error.code === 1) message = "GPS permission denied. Allow location access in your browser settings.";
+    if (error && error.code === 2) message = "GPS location unavailable.";
+    if (error && error.code === 3) message = "GPS timed out. Move to an area with a clearer GPS signal.";
+    setStatus(message, false);
+  }
+
+  function onOrientation(event) {
+    if (event.beta == null) return;
+    // Relative phone tilt from the calibration position.
+    if (pitchBaseline === null) pitchBaseline = event.beta;
+    angle = Math.abs(normalizeAngle(event.beta - pitchBaseline));
+    wheelieActive = !!current && angle >= settings.threshold;
+    if (current && wheelieActive) {
+      current.maxWheelieAngle = Math.max(current.maxWheelieAngle || 0, angle);
+    }
+    render();
+  }
+
+  function finishJump(landedAt) {
+    if (!current || !airborne) return;
+    const airtime = Math.max(0, (landedAt - jumpStartedAt) / 1000);
+    // Ignore tiny sensor glitches; a real jump must last at least 0.12 seconds.
+    if (airtime >= 0.12) {
+      current.totalAirtime = (current.totalAirtime || 0) + airtime;
+      current.jumpCount = (current.jumpCount || 0) + 1;
+      current.longestJump = Math.max(current.longestJump || 0, airtime);
+    }
+    airborne = false;
+    takeoffCandidateAt = 0;
+    landingCandidateAt = 0;
+    jumpStartedAt = 0;
+    saveLive();
+    render();
+  }
+
+  function onDeviceMotion(event) {
+    if (!current || !event.accelerationIncludingGravity) return;
+    const a = event.accelerationIncludingGravity;
+    if (a.x == null || a.y == null || a.z == null) return;
+    const magnitude = Math.sqrt(a.x*a.x + a.y*a.y + a.z*a.z);
+    const now = event.timeStamp ? (performance.timeOrigin + event.timeStamp) : Date.now();
+
+    // During free-fall the accelerometer's total measured acceleration approaches zero.
+    // Require a short stable window to reduce false detections from vibration or bumps.
+    if (!airborne) {
+      if (magnitude < 4.0) {
+        if (!takeoffCandidateAt) takeoffCandidateAt = now;
+        if (now - takeoffCandidateAt >= 100) {
+          airborne = true;
+          jumpStartedAt = takeoffCandidateAt;
+          landingCandidateAt = 0;
+          takeoffCandidateAt = 0;
+          render();
+        }
+      } else {
+        takeoffCandidateAt = 0;
+      }
+    } else {
+      // A sustained return of acceleration indicates landing.
+      if (magnitude > 7.0) {
+        if (!landingCandidateAt) landingCandidateAt = now;
+        if (now - landingCandidateAt >= 80) finishJump(landingCandidateAt);
+      } else {
+        landingCandidateAt = 0;
+      }
+    }
+  }
+
+  async function calibrate() {
+    if (current) {
+      alert("End the ride before recalibrating.");
+      return;
+    }
+    if (!window.DeviceOrientationEvent) {
+      alert("Motion sensors are not available in this browser.");
+      return;
+    }
+    const granted = await enableMotion();
+    if (!granted) {
+      alert("Motion permission was not granted. Open WheelieTrack in Safari and allow Motion & Orientation Access.");
+      return;
+    }
+    pitchBaseline = null;
+    angle = 0;
+    const handler = function (event) {
+      if (event.beta == null) return;
+      pitchBaseline = event.beta;
+      angle = 0;
+      window.removeEventListener("deviceorientation", handler, true);
+      render();
+      alert("Phone angle calibrated. Keep the phone in the same mounting position.");
+    };
+    window.addEventListener("deviceorientation", handler, true);
+    setTimeout(() => window.removeEventListener("deviceorientation", handler, true), 5000);
+  }
+
+  async function requestWakeLock() {
+    try {
+      if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen");
+    } catch (e) {}
+  }
+
+  function stopRide() {
+    if (!current) return;
+    if (!confirm("End this ride and save it to your history?")) return;
+
+    if (airborne) finishJump(Date.now());
+    if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+    watchId = null;
+    if (timer) clearInterval(timer);
+    timer = null;
+    window.removeEventListener("deviceorientation", onOrientation, true);
+    window.removeEventListener("devicemotion", onDeviceMotion, true);
+    if (wakeLock) { try { wakeLock.release(); } catch(e) {} wakeLock = null; }
+
+    current.active = false;
+    current.ended = Date.now();
+    current.duration = durationSeconds();
+    current.avgSpeed = current.duration > 0 ? miles(current.distance) / (current.duration / 3600) : 0;
+    current.route = current.route || [];
+    current.markers = current.markers || [];
+    history.unshift(current);
+    history = history.slice(0, MAX_HISTORY);
+    saveHistory();
+    localStorage.removeItem(LIVE_KEY);
+
+    current = null;
+    lastPosition = null;
+    lastSpeed = 0;
+    angle = 0;
+    wheelieActive = false;
+    lastRecordedWheelie = false;
+    exitFullscreen();
+    render();
+    renderHistory();
+    refreshMapRideOptions();
+  }
+
+  function enterFullscreen() {
+    fullscreen = true;
+    root.classList.add("fullscreen-mode");
+    window.dispatchEvent(new CustomEvent("wheelietrack:fullscreen", {detail:{active:true}}));
+  }
+  function exitFullscreen() {
+    fullscreen = false;
+    root.classList.remove("fullscreen-mode");
+    window.dispatchEvent(new CustomEvent("wheelietrack:fullscreen", {detail:{active:false}}));
+  }
+
+  function showView(name) {
+    root.querySelectorAll(".tabs .tab").forEach(btn => {
+      const active = btn.getAttribute("data-view") === name;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-current", active ? "page" : "false");
+    });
+    $("wtDashboard").classList.toggle("active", name === "dashboard");
+    $("wtMapView").classList.toggle("active", name === "map");
+    $("wtHistoryView").classList.toggle("active", name === "history");
+    if (name === "map") setTimeout(() => { initMap(); drawSelectedRide(); if (map) map.invalidateSize(); }, 100);
+    if (name === "history") renderHistory();
+  }
+
+  function refreshMapRideOptions() {
+    const select = $("wtMapRide");
+    const previous = select.value;
+    select.innerHTML = '<option value="current">Current ride</option>';
+    history.forEach((ride, i) => {
+      const option = document.createElement("option");
+      option.value = String(ride.id);
+      option.textContent = "Ride " + (i + 1) + " — " + new Date(ride.date).toLocaleDateString();
+      select.appendChild(option);
+    });
+    if ([...select.options].some(o => o.value === previous)) select.value = previous;
+  }
+
+  function initMap() {
+    if (map || !window.L) return;
+    map = L.map("rideMap").setView([39.5, -98.35], 4);
+    setMapLayer();
+    routeLayer = L.layerGroup().addTo(map);
+    markerLayer = L.layerGroup().addTo(map);
+  }
+
+  function setMapLayer() {
+    if (!map) return;
+    if (tileLayer) map.removeLayer(tileLayer);
+    if ($("wtMapLayer").value === "satellite") {
+      tileLayer = L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        { attribution: "Tiles © Esri", maxZoom: 19 }
+      );
+    } else {
+      tileLayer = L.tileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        { attribution: "© OpenStreetMap contributors", maxZoom: 19 }
+      );
+    }
+    tileLayer.addTo(map);
+  }
+
+  function drawSelectedRide() {
+    if (!map || !routeLayer || !markerLayer) return;
+    routeLayer.clearLayers();
+    markerLayer.clearLayers();
+
+    const id = $("wtMapRide").value;
+    let ride = id === "current" ? current : history.find(r => String(r.id) === id);
+    if (!ride || !ride.route || !ride.route.length) {
+      map.setView([39.5, -98.35], 4);
+      return;
+    }
+
+    const latlngs = ride.route.map(p => [p.lat, p.lon]);
+    if (latlngs.length > 1) {
+      L.polyline(latlngs, {color:"#8cff4f", weight:5, opacity:.9}).addTo(routeLayer);
+    }
+    if (latlngs.length) {
+      L.circleMarker(latlngs[0], {radius:7,color:"#fff",weight:2,fillColor:"#35d36a",fillOpacity:1})
+        .bindPopup("Ride start").addTo(markerLayer);
+      L.circleMarker(latlngs[latlngs.length - 1], {radius:7,color:"#fff",weight:2,fillColor:"#398cff",fillOpacity:1})
+        .bindPopup("Latest location").addTo(markerLayer);
+      if (latlngs.length === 1) map.setView(latlngs[0], 16);
+      else map.fitBounds(L.latLngBounds(latlngs), {padding:[20,20]});
+    }
+    (ride.markers || []).forEach((p, i) => {
+      const icon = L.divIcon({className:"", html:'<div class="wheelie-pin"></div>', iconSize:[13,13], iconAnchor:[6,6]});
+      L.marker([p.lat,p.lon], {icon}).bindPopup("Wheelie #" + (i+1)).addTo(markerLayer);
+    });
+  }
+
+  function renderHistory() {
+    const list = $("wtHistoryList");
+    if (!history.length) {
+      list.innerHTML = '<div class="empty">No saved rides yet.<br>Start a ride to begin building your history.</div>';
+      return;
+    }
+    list.innerHTML = "";
+    history.forEach((ride, index) => {
+      const item = document.createElement("div");
+      item.className = "ride-item";
+      const date = new Date(ride.date).toLocaleString();
+      item.innerHTML =
+        "<strong>Ride #" + (history.length - index) + " — " + date + "</strong>" +
+        '<div class="ride-meta">' +
+        "Distance: " + displayedDistance(ride.distance || 0) + " " + (settings.units === "kmh" ? "km" : "mi") +
+        " &nbsp; | &nbsp; Wheelie distance: " + displayedDistance(ride.wheelieDistance || 0) + " " + (settings.units === "kmh" ? "km" : "mi") +
+        "<br>Max speed: " + displayedSpeed(ride.maxSpeed || 0).toFixed(1) + " " + (settings.units === "kmh" ? "km/h" : "mph") +
+        " &nbsp; | &nbsp; Max wheelie angle: " + Math.round(ride.maxWheelieAngle || 0) + "°" +
+        " &nbsp; | &nbsp; Wheelies: " + (ride.wheelieCount || 0) +
+        "<br>Jumps: " + (ride.jumpCount || 0) +
+        " &nbsp; | &nbsp; Total airtime: " + (ride.totalAirtime || 0).toFixed(1) + " sec" +
+        " &nbsp; | &nbsp; Longest jump: " + (ride.longestJump || 0).toFixed(1) + " sec" +
+        "<br>Duration: " + formatTime(ride.duration || 0) +
+        "</div>";
+      const mapButton = document.createElement("button");
+      mapButton.textContent = "View route on map";
+      mapButton.addEventListener("click", () => {
+        showView("map");
+        $("wtMapRide").value = String(ride.id);
+        drawSelectedRide();
+      });
+      const deleteButton = document.createElement("button");
+      deleteButton.textContent = "Delete ride";
+      deleteButton.style.marginLeft = "7px";
+      deleteButton.addEventListener("click", () => {
+        if (!confirm("Delete this saved ride?")) return;
+        history = history.filter(r => r.id !== ride.id);
+        saveHistory();
+        renderHistory();
+        refreshMapRideOptions();
+      });
+      item.appendChild(mapButton);
+      item.appendChild(deleteButton);
+      list.appendChild(item);
+    });
+  }
+
+  function exportCSV() {
+    if (!history.length) {
+      alert("There are no saved rides to export yet.");
+      return;
+    }
+    const rows = [["Date","Distance meters","Wheelie distance meters","Max speed mph","Max wheelie angle degrees","Wheelies","Jumps","Total airtime seconds","Longest jump seconds","Duration seconds","Route points"]];
+    history.forEach(r => rows.push([
+      r.date, r.distance || 0, r.wheelieDistance || 0, r.maxSpeed || 0,
+      r.maxWheelieAngle || 0, r.wheelieCount || 0, r.jumpCount || 0,
+      r.totalAirtime || 0, r.longestJump || 0, r.duration || 0, (r.route || []).length
+    ]));
+    const csv = rows.map(row => row.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(",")).join("\n");
+    const blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "wheelietrack-rides.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  // Built-in navigation tabs switch views inside this app.
+  root.querySelectorAll(".tabs .tab").forEach(btn => {
+    btn.addEventListener("click", () => showView(btn.getAttribute("data-view")));
+  });
+
+  window.addEventListener("wheelietrack:navigate", event => {
+    const view = event && event.detail && event.detail.view;
+    if (view === "dashboard" || view === "map" || view === "history") showView(view);
+  });
+  showView("dashboard");
+  $("wtStart").addEventListener("click", startRide);
+  $("wtStop").addEventListener("click", stopRide);
+  $("wtCalibrate").addEventListener("click", calibrate);
+  $("wtExitFull").addEventListener("click", exitFullscreen);
+  $("wtExport").addEventListener("click", exportCSV);
+  $("wtHistoryExport").addEventListener("click", exportCSV);
+  $("wtMapRefresh").addEventListener("click", drawSelectedRide);
+  $("wtMapRide").addEventListener("change", drawSelectedRide);
+  $("wtMapLayer").addEventListener("change", () => { setMapLayer(); drawSelectedRide(); });
+  $("wtThreshold").addEventListener("change", saveSettings);
+  $("wtAutoFull").addEventListener("change", saveSettings);
+  $("wtUnits").addEventListener("change", () => { saveSettings(); render(); renderHistory(); });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && current) requestWakeLock();
+    if (current) saveLive();
+  });
+  window.addEventListener("pagehide", () => { if (current) saveLive(); });
+
+  loadData();
+  refreshMapRideOptions();
+  render();
+  renderHistory();
+
+  if (current) {
+    // Restore a previously active ride after the page reloads.
+    current.elapsedBeforeReload = current.elapsedBeforeReload || 0;
+    current.started = Date.now();
+    current.active = true;
+    watchId = navigator.geolocation.watchPosition(onGPS, onGPSError, {
+      enableHighAccuracy:true, maximumAge:1000, timeout:15000
+    });
+    timer = setInterval(() => { render(); saveLive(); }, 1000);
+    requestWakeLock();
+    render();
+  }
+})();
+</script>
+
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', function() { navigator.serviceWorker.register('./sw.js').catch(function(err) { console.log('Service worker registration failed:', err); }); });
+}
+</script>
+</body>
+</html>
