@@ -1,0 +1,19 @@
+{
+  "name": "WheelieTrack iPhone 5s",
+  "short_name": "WheelieTrack",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080d0a",
+  "theme_color": "#080d0a",
+  "description": "Lightweight WheelieTrack edition for iPhone 5s.",
+  "icons": [
+    {
+      "src": "../icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
