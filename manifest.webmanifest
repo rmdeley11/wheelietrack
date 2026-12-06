@@ -1,0 +1,19 @@
+{
+  "name": "WheelieTrack",
+  "short_name": "WheelieTrack",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080d0a",
+  "theme_color": "#080d0a",
+  "description": "A wheelie, ride, and jump tracker for your handlebars.",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
